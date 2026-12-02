@@ -44,19 +44,21 @@ export function SearchFilter({
         )}
       </div>
 
-      {categories.length > 0 && (
+      {(categories.length > 0 || onOpenAddCategory) && (
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onSelectCategory?.(null)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              selectedCategoryId === null
-                ? "bg-[#1f7a53] text-white shadow-2xs dark:bg-[#2a8f62]"
-                : "border border-[#e2ede6] bg-white text-[#52695d] hover:border-[#c3dfd0] hover:bg-[#f4faf6] dark:border-[#22382c] dark:bg-[#121f19] dark:text-[#9cb3a6] dark:hover:border-[#345443] dark:hover:bg-[#172820]"
-            }`}
-          >
-            All
-          </button>
+          {categories.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onSelectCategory?.(null)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                selectedCategoryId === null
+                  ? "bg-[#1f7a53] text-white shadow-2xs dark:bg-[#2a8f62]"
+                  : "border border-[#e2ede6] bg-white text-[#52695d] hover:border-[#c3dfd0] hover:bg-[#f4faf6] dark:border-[#22382c] dark:bg-[#121f19] dark:text-[#9cb3a6] dark:hover:border-[#345443] dark:hover:bg-[#172820]"
+              }`}
+            >
+              All
+            </button>
+          )}
 
           {categories.map((category) => {
             const active = selectedCategoryId === category.id;

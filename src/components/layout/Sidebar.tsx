@@ -124,6 +124,20 @@ export function Sidebar({
           </div>
 
           <div className="space-y-1">
+            {categories.length === 0 && onOpenAddCategory && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenAddCategory();
+                  onClose?.();
+                }}
+                className="flex w-full items-center gap-2 rounded-xl border border-dashed border-[#cde2d5] px-3 py-2 text-left text-xs font-medium text-[#1f7a53] transition-colors hover:bg-[#f2f8f4] dark:border-[#243d30] dark:text-[#5cc894] dark:hover:bg-[#15261e]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Create your first category
+              </button>
+            )}
+
             {categories.map((cat) => {
               const isSelected = selectedCategoryId === cat.id;
               return (

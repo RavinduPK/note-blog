@@ -83,26 +83,6 @@ create policy "Users can delete own notes"
   on public.notes for delete
   using (auth.uid() = user_id);
 
--- 4. Seed a starter 'DevOps Research' category when a new account signs up
-create or replace function public.handle_new_user_starter_category()
-returns trigger
-language plpgsql
-security definer set search_path = public
-as $$
-begin
-  insert into public.categories (user_id, name, slug, description)
-  values (
-    new.id,
-    'DevOps Research',
-    'devops-research',
-    'CI/CD, containers, cloud infrastructure, and research notes.'
-  )
-  on conflict (user_id, slug) do nothing;
-  return new;
-end;
-$$;
-
+-- Clean up any previously installed starter category trigger
 drop trigger if exists on_auth_user_created_category on auth.users;
-create trigger on_auth_user_created_category
-  after insert on auth.users
-  for each row execute procedure public.handle_new_user_starter_category();
+drop function if exists public.handle_new_user_starter_category();
