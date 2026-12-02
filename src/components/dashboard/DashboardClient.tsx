@@ -569,6 +569,8 @@ export function DashboardClient({
           onSelectView={setActiveView}
           onOpenAddCategory={() => setShowCategoryModal(true)}
           onDeleteCategory={handleDeleteCategory}
+          userEmail={userEmail}
+          onSignOut={isCloudMode ? handleSignOut : undefined}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />

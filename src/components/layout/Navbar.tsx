@@ -83,16 +83,20 @@ export function Navbar({
             </Link>
           )}
 
-          {userEmail && onSignOut ? (
+          {onSignOut ? (
             <button
               type="button"
               onClick={onSignOut}
-              title={`Signed in as ${userEmail} — Click to sign out`}
-              aria-label="Sign out"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#dcebe1] bg-white px-3 text-xs font-medium text-[#52695d] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-[#243a2e] dark:bg-[#13221b] dark:text-[#9cb3a6] dark:hover:border-rose-900/60 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+              title={
+                userEmail
+                  ? `Signed in as ${userEmail} — Click to logout`
+                  : "Logout"
+              }
+              aria-label="Logout"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#dcebe1] bg-white px-3.5 text-xs font-medium text-[#52695d] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-[#243a2e] dark:bg-[#13221b] dark:text-[#9cb3a6] dark:hover:border-rose-900/60 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden md:inline">Sign Out</span>
+              <span className="hidden sm:inline">Logout</span>
             </button>
           ) : (
             <Link
