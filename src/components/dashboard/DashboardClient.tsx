@@ -551,8 +551,6 @@ export function DashboardClient({
     <div className="min-h-screen bg-[#f7faf8] text-[#14281d] transition-colors dark:bg-[#0b1410] dark:text-[#e5f0ea]">
       <Navbar
         onToggleSidebar={() => setSidebarOpen((open) => !open)}
-        onAddNote={handleOpenNewNote}
-        onAddCategory={() => setShowCategoryModal(true)}
         userEmail={userEmail}
         onSignOut={isCloudMode ? handleSignOut : undefined}
       />

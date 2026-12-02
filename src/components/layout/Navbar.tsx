@@ -1,22 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { FolderPlus, LogOut, Menu, Plus, ShieldCheck } from "lucide-react";
+import { LogOut, Menu, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 interface NavbarProps {
   onToggleSidebar?: () => void;
-  onAddNote?: () => void;
-  onAddCategory?: () => void;
   userEmail?: string | null;
   onSignOut?: () => void;
 }
 
-/** Calm navigation bar supporting Light/Dark modes, quick actions, and user sign-out. */
+/** Calm top bar with brand identity, Light/Dark theme toggle, and Logout/Sign In. */
 export function Navbar({
   onToggleSidebar,
-  onAddNote,
-  onAddCategory,
   userEmail,
   onSignOut,
 }: NavbarProps) {
@@ -52,36 +48,6 @@ export function Navbar({
 
         <div className="flex items-center gap-2 sm:gap-2.5">
           <ThemeToggle />
-
-          {onAddCategory && (
-            <button
-              type="button"
-              onClick={onAddCategory}
-              className="hidden items-center gap-1.5 rounded-full border border-[#dcebe1] bg-white px-3.5 py-2 text-xs font-medium text-[#2c493a] transition-colors hover:border-[#b9dcc7] hover:bg-[#f4faf6] sm:inline-flex dark:border-[#243a2e] dark:bg-[#13221b] dark:text-[#cbe0d3] dark:hover:border-[#345443] dark:hover:bg-[#192d23]"
-            >
-              <FolderPlus className="h-3.5 w-3.5 text-[#1f7a53] dark:text-[#4cc38a]" />
-              New Category
-            </button>
-          )}
-
-          {onAddNote ? (
-            <button
-              type="button"
-              onClick={onAddNote}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#1f7a53] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#186242] dark:bg-[#2a8f62] dark:hover:bg-[#247b54]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Note
-            </button>
-          ) : (
-            <Link
-              href="/notes/new"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#1f7a53] px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-[#186242] dark:bg-[#2a8f62] dark:hover:bg-[#247b54]"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add Note
-            </Link>
-          )}
 
           {onSignOut ? (
             <button
