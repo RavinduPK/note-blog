@@ -38,8 +38,8 @@ interface NoteFormModalProps {
   defaultCategoryId?: string | null;
   editingNote?: Note | null;
   onClose: () => void;
-  onSave: (payload: NoteFormPayload) => void;
-  onQuickCreateCategory: (name: string) => Category | null;
+  onSave: (payload: NoteFormPayload) => Promise<void> | void;
+  onQuickCreateCategory: (name: string) => Promise<Category | null> | Category | null;
 }
 
 /** Calm modal with an interleaved Text + Optional Image block flow. */
@@ -72,10 +72,10 @@ export function NoteFormModal({
   const [newCategoryName, setNewCategoryName] = useState("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  function handleAddInlineCategory() {
+  async function handleAddInlineCategory() {
     const trimmed = newCategoryName.trim();
     if (!trimmed) return;
-    const created = onQuickCreateCategory(trimmed);
+    const created = await onQuickCreateCategory(trimmed);
     if (created) {
       setCategoryId(created.id);
       setNewCategoryName("");
@@ -264,7 +264,7 @@ export function NoteFormModal({
     });
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) {
       setError("Please add a title for your note.");
@@ -279,7 +279,7 @@ export function NoteFormModal({
       return;
     }
 
-    onSave({
+    await onSave({
       title: title.trim(),
       summary: summary.trim() || plainSummary,
       content: content || summary.trim(),

@@ -1,20 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { FolderPlus, Menu, Plus, ShieldCheck } from "lucide-react";
+import { FolderPlus, LogOut, Menu, Plus, ShieldCheck } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 interface NavbarProps {
   onToggleSidebar?: () => void;
   onAddNote?: () => void;
   onAddCategory?: () => void;
+  userEmail?: string | null;
+  onSignOut?: () => void;
 }
 
-/** Calm navigation bar supporting both Light Sage-White and Dark Forest modes. */
+/** Calm navigation bar supporting Light/Dark modes, quick actions, and user sign-out. */
 export function Navbar({
   onToggleSidebar,
   onAddNote,
   onAddCategory,
+  userEmail,
+  onSignOut,
 }: NavbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#e6efe9] bg-white/90 backdrop-blur-md transition-colors dark:border-[#1e3227] dark:bg-[#0e1914]/90">
@@ -76,6 +80,26 @@ export function Navbar({
             >
               <Plus className="h-3.5 w-3.5" />
               Add Note
+            </Link>
+          )}
+
+          {userEmail && onSignOut ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              title={`Signed in as ${userEmail} — Click to sign out`}
+              aria-label="Sign out"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#dcebe1] bg-white px-3 text-xs font-medium text-[#52695d] transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-[#243a2e] dark:bg-[#13221b] dark:text-[#9cb3a6] dark:hover:border-rose-900/60 dark:hover:bg-rose-950/50 dark:hover:text-rose-400"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden md:inline">Sign Out</span>
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex h-9 items-center rounded-full border border-[#dcebe1] bg-white px-3.5 text-xs font-medium text-[#2c493a] transition-colors hover:bg-[#f4faf6] dark:border-[#243a2e] dark:bg-[#13221b] dark:text-[#cbe0d3] dark:hover:bg-[#192d23]"
+            >
+              Sign In
             </Link>
           )}
         </div>
