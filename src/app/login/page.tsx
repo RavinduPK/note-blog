@@ -1,7 +1,7 @@
 import { AuthForm } from "@/components/auth/AuthForm";
 
 interface LoginPageProps {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; reason?: string }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -16,10 +16,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       ? "Email verification link expired or invalid. Please try signing in or registering again."
       : null;
 
+  const initialInfo =
+    params.reason === "session_expired"
+      ? "Your 24-hour session has expired. Please sign in again."
+      : null;
+
   return (
     <AuthForm
       supabaseConfigured={supabaseConfigured}
       initialError={initialError}
+      initialInfo={initialInfo}
     />
   );
 }

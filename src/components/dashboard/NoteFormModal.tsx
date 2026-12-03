@@ -55,7 +55,6 @@ export function NoteFormModal({
   const [categoryId, setCategoryId] = useState<string>(
     editingNote?.category_id ?? defaultCategoryId ?? categories[0]?.id ?? ""
   );
-  const [summary, setSummary] = useState(editingNote?.summary ?? "");
   const [blocks, setBlocks] = useState<NoteBlock[]>(() =>
     editingNote
       ? parseNoteBlocks(editingNote.content, editingNote.attachment_urls ?? [])
@@ -274,15 +273,15 @@ export function NoteFormModal({
     const { content, attachment_urls, plainSummary } =
       serializeNoteBlocks(blocks);
 
-    if (!content.trim() && !summary.trim() && attachment_urls.length === 0) {
+    if (!content.trim() && attachment_urls.length === 0) {
       setError("Please write some note details (images are optional).");
       return;
     }
 
     await onSave({
       title: title.trim(),
-      summary: summary.trim() || plainSummary,
-      content: content || summary.trim(),
+      summary: plainSummary,
+      content,
       category_id: categoryId || null,
       tags: editingNote?.tags ?? [],
       is_pinned: isPinned,
@@ -389,23 +388,6 @@ export function NoteFormModal({
                 setError("");
               }}
               placeholder="e.g. Docker Compose Setup or CI/CD Pipeline Flow"
-              className="w-full rounded-xl border border-[#dcebe1] bg-[#fbfdfc] px-3.5 py-2.5 text-sm text-[#14281d] placeholder:text-[#98aba0] focus:border-[#1f7a53] focus:bg-white focus:ring-2 focus:ring-[#dff2e6] focus:outline-none dark:border-[#243a2e] dark:bg-[#0e1914] dark:text-[#e5f0ea] dark:placeholder:text-[#658072] dark:focus:border-[#397c5a] dark:focus:bg-[#111e18] dark:focus:ring-[#193326]"
-            />
-          </div>
-
-          {/* Summary */}
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-[#375143] dark:text-[#b4cabe]">
-              Short Summary{" "}
-              <span className="text-[#8ba094] dark:text-[#6d8779]">
-                (optional)
-              </span>
-            </label>
-            <input
-              type="text"
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder="Brief 1-line description shown on the card..."
               className="w-full rounded-xl border border-[#dcebe1] bg-[#fbfdfc] px-3.5 py-2.5 text-sm text-[#14281d] placeholder:text-[#98aba0] focus:border-[#1f7a53] focus:bg-white focus:ring-2 focus:ring-[#dff2e6] focus:outline-none dark:border-[#243a2e] dark:bg-[#0e1914] dark:text-[#e5f0ea] dark:placeholder:text-[#658072] dark:focus:border-[#397c5a] dark:focus:bg-[#111e18] dark:focus:ring-[#193326]"
             />
           </div>

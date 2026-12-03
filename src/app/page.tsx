@@ -1,6 +1,13 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 import { SAMPLE_CATEGORIES, SAMPLE_NOTES } from "@/data/mockNotes";
+import {
+  isSessionExpired,
+  LOGIN_AT_COOKIE,
+  resolveLoginTimestampMs,
+  SESSION_MAX_AGE_MS,
+} from "@/lib/authSession";
 import { createClient } from "@/lib/supabase/server";
 import type { Category, Note } from "@/types/note";
 
@@ -29,6 +36,20 @@ export default async function HomePage() {
   if (!user) {
     redirect("/login");
   }
+
+  const cookieStore = await cookies();
+  const loginTimestampMs = resolveLoginTimestampMs(
+    cookieStore.get(LOGIN_AT_COOKIE)?.value,
+    user.last_sign_in_at
+  );
+
+  if (isSessionExpired(loginTimestampMs)) {
+    await supabase.auth.signOut();
+    redirect("/login?reason=session_expired");
+  }
+
+  const sessionExpiresAt =
+    (loginTimestampMs ?? Date.now()) + SESSION_MAX_AGE_MS;
 
   const [categoriesResult, notesResult] = await Promise.all([
     supabase
@@ -59,6 +80,7 @@ export default async function HomePage() {
       userId={user.id}
       userEmail={user.email ?? null}
       userName={userName}
+      sessionExpiresAt={sessionExpiresAt}
       dbWarning={dbWarning}
     />
   );

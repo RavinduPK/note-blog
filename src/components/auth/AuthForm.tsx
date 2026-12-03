@@ -12,6 +12,7 @@ import {
   User,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { setClientLoginCookie } from "@/lib/authSession";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthMode = "login" | "register";
@@ -19,10 +20,15 @@ type AuthMode = "login" | "register";
 interface AuthFormProps {
   supabaseConfigured: boolean;
   initialError?: string | null;
+  initialInfo?: string | null;
 }
 
 /** Calm Login & Registration card styled to match CyberVault Light/Dark themes. */
-export function AuthForm({ supabaseConfigured, initialError }: AuthFormProps) {
+export function AuthForm({
+  supabaseConfigured,
+  initialError,
+  initialInfo,
+}: AuthFormProps) {
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("login");
   const [fullName, setFullName] = useState("");
@@ -32,7 +38,7 @@ export function AuthForm({ supabaseConfigured, initialError }: AuthFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(initialError ?? "");
-  const [infoMessage, setInfoMessage] = useState("");
+  const [infoMessage, setInfoMessage] = useState(initialInfo ?? "");
 
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
@@ -82,6 +88,7 @@ export function AuthForm({ supabaseConfigured, initialError }: AuthFormProps) {
           setError(signInError.message);
           return;
         }
+        setClientLoginCookie();
         router.push("/");
         router.refresh();
         return;
@@ -104,6 +111,7 @@ export function AuthForm({ supabaseConfigured, initialError }: AuthFormProps) {
       }
 
       if (data.session) {
+        setClientLoginCookie();
         router.push("/");
         router.refresh();
       } else {

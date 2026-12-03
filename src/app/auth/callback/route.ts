@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
+import {
+  LOGIN_AT_COOKIE,
+  SESSION_MAX_AGE_SECONDS,
+} from "@/lib/authSession";
 import { createClient } from "@/lib/supabase/server";
 
 /** Exchanges Supabase auth confirmation code for a user session. */
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams, origin, protocol } = new URL(request.url);
   const code = searchParams.get("code");
   const next = searchParams.get("next") ?? "/";
 
@@ -11,7 +15,14 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(`${origin}${next}`);
+      const response = NextResponse.redirect(`${origin}${next}`);
+      response.cookies.set(LOGIN_AT_COOKIE, String(Date.now()), {
+        path: "/",
+        maxAge: SESSION_MAX_AGE_SECONDS,
+        sameSite: "lax",
+        secure: protocol === "https:",
+      });
+      return response;
     }
   }
 

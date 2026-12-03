@@ -19,6 +19,11 @@ import {
   type ToastItem,
   type ToastVariant,
 } from "@/components/ui/Toast";
+import {
+  clearClientLoginCookie,
+  getClientLoginTimestampMs,
+  SESSION_MAX_AGE_MS,
+} from "@/lib/authSession";
 import { parseNoteBlocks } from "@/lib/noteBlocks";
 import { createClient } from "@/lib/supabase/client";
 import type { Category, Note } from "@/types/note";
@@ -50,6 +55,7 @@ interface DashboardClientProps {
   userId?: string | null;
   userEmail?: string | null;
   userName?: string | null;
+  sessionExpiresAt?: number | null;
   dbWarning?: string | null;
 }
 
@@ -68,6 +74,7 @@ export function DashboardClient({
   userId = null,
   userEmail = null,
   userName = null,
+  sessionExpiresAt = null,
   dbWarning = null,
 }: DashboardClientProps) {
   const router = useRouter();
@@ -118,6 +125,54 @@ export function DashboardClient({
       Object.values(timers).forEach(clearTimeout);
     };
   }, []);
+
+  // Automatically sign out 24 hours after login (handles open tabs and OS sleep/wake)
+  useEffect(() => {
+    if (!isCloudMode) return;
+
+    const supabase = createClient();
+    const loginAt = getClientLoginTimestampMs();
+    const expiresAt =
+      loginAt !== null
+        ? loginAt + SESSION_MAX_AGE_MS
+        : sessionExpiresAt ?? Date.now() + SESSION_MAX_AGE_MS;
+
+    let loggedOut = false;
+
+    async function enforceSessionTimeout() {
+      if (loggedOut || Date.now() < expiresAt) return;
+      loggedOut = true;
+      clearClientLoginCookie();
+      await supabase.auth.signOut();
+      router.push("/login?reason=session_expired");
+      router.refresh();
+    }
+
+    const remainingMs = expiresAt - Date.now();
+    if (remainingMs <= 0) {
+      void enforceSessionTimeout();
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      void enforceSessionTimeout();
+    }, remainingMs);
+
+    function handleFocusOrVisibility() {
+      if (document.visibilityState === "visible") {
+        void enforceSessionTimeout();
+      }
+    }
+
+    window.addEventListener("focus", handleFocusOrVisibility);
+    document.addEventListener("visibilitychange", handleFocusOrVisibility);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("focus", handleFocusOrVisibility);
+      document.removeEventListener("visibilitychange", handleFocusOrVisibility);
+    };
+  }, [isCloudMode, sessionExpiresAt, router]);
 
   // Local fallback hydration ONLY when not authenticated against Supabase
   useEffect(() => {
@@ -517,6 +572,7 @@ export function DashboardClient({
 
   async function handleSignOut() {
     const supabase = createClient();
+    clearClientLoginCookie();
     await supabase.auth.signOut();
     router.push("/login");
     router.refresh();
@@ -722,12 +778,6 @@ export function DashboardClient({
                 <X className="h-4 w-4" />
               </button>
             </div>
-
-            {previewNote.summary && (
-              <p className="mt-4 rounded-2xl bg-[#f5faf7] p-4 text-sm leading-relaxed text-[#52695d] dark:bg-[#172820] dark:text-[#a7bfb2]">
-                {previewNote.summary}
-              </p>
-            )}
 
             <div className="mt-6 space-y-5">
               {parseNoteBlocks(
